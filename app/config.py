@@ -14,6 +14,14 @@ class Settings:
     embedding_model: str
     llm_model: str
     timeout_seconds: int
+    chunk_size: int
+    chunk_overlap: int
+    embedding_provider: str
+    embedding_batch_size: int
+    embedding_max_retries: int
+    document: Path
+    parsed_data: Path
+    embedded_data: Path
 
 
 def load_settings(config_path: str | Path | None = None) -> Settings:
@@ -22,5 +30,16 @@ def load_settings(config_path: str | Path | None = None) -> Settings:
     if not path.is_absolute():
         path = ROOT_DIR / path
     with path.open(encoding="utf-8") as config_file:
-        mistral = yaml.safe_load(config_file)["mistral"]
-    return Settings(**mistral)
+        data = yaml.safe_load(config_file)
+    paths = data["paths"]
+    return Settings(
+        **data["mistral"],
+        chunk_size=data["chunking"]["size"],
+        chunk_overlap=data["chunking"]["overlap"],
+        embedding_provider=data["embeddings"]["provider"],
+        embedding_batch_size=data["embeddings"]["batch_size"],
+        embedding_max_retries=data["embeddings"]["max_retries"],
+        document=ROOT_DIR / paths["document"],
+        parsed_data=ROOT_DIR / paths["parsed_data"],
+        embedded_data=ROOT_DIR / paths["embedded_data"],
+    )

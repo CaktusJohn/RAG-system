@@ -7,10 +7,16 @@ chunking:
   size: 800
   overlap: 120
 
+embeddings:
+  provider: mistral
+  batch_size: 16
+  max_retries: 5
+
 retrieval:
   top_k: 5
 
 paths:
   document: "OM_FB-17 (1).pdf"
   parsed_data: data/parsed
+  embedded_data: data/embeddings/chunks_with_embeddings.json
   chroma: data/chroma
