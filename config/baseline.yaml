@@ -14,6 +14,7 @@ embeddings:
 
 retrieval:
   top_k: 5
+  collection: kia_rio_manual
 
 paths:
   document: "OM_FB-17 (1).pdf"

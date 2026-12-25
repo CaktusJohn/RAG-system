@@ -22,13 +22,14 @@ class Settings:
     document: Path
     parsed_data: Path
     embedded_data: Path
+    chroma_path: Path
+    top_k: int
+    collection_name: str
 
 
-def load_settings(config_path: str | Path | None = None) -> Settings:
+def load_settings() -> Settings:
     """Load the Mistral settings from YAML."""
-    path = Path(config_path) if config_path else ROOT_DIR / "config" / "baseline.yaml"
-    if not path.is_absolute():
-        path = ROOT_DIR / path
+    path = ROOT_DIR / "config" / "baseline.yaml"
     with path.open(encoding="utf-8") as config_file:
         data = yaml.safe_load(config_file)
     paths = data["paths"]
@@ -42,4 +43,7 @@ def load_settings(config_path: str | Path | None = None) -> Settings:
         document=ROOT_DIR / paths["document"],
         parsed_data=ROOT_DIR / paths["parsed_data"],
         embedded_data=ROOT_DIR / paths["embedded_data"],
+        chroma_path=ROOT_DIR / paths["chroma"],
+        top_k=data["retrieval"]["top_k"],
+        collection_name=data["retrieval"]["collection"],
     )

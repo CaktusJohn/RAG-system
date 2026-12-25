@@ -17,6 +17,7 @@ def main() -> int:
 
     try:
         chunks = chunk_document(parsed_file, settings.chunk_size, settings.chunk_overlap)
+        chunk_records = chunks_as_dicts(chunks)
         provider = create_embedding_provider(
             settings.embedding_provider,
             settings.embedding_model,
@@ -57,9 +58,9 @@ def main() -> int:
                 partial_file.write("\n")
             for start in range(completed, len(chunks), settings.embedding_batch_size):
                 batch = chunks[start : start + settings.embedding_batch_size]
+                batch_records = chunk_records[start : start + settings.embedding_batch_size]
                 batch_vectors = provider.embed([chunk.text for chunk in batch])
-                for chunk, vector in zip(batch, batch_vectors, strict=True):
-                    record = chunks_as_dicts([chunk])[0]
+                for record, vector in zip(batch_records, batch_vectors, strict=True):
                     json.dump({**record, "embedding": vector}, partial_file, ensure_ascii=False)
                     partial_file.write("\n")
                 partial_file.flush()
@@ -74,7 +75,7 @@ def main() -> int:
             "dimensions": len(vectors[0]),
             "chunks": [
                 {**chunk, "embedding": vector}
-                for chunk, vector in zip(chunks_as_dicts(chunks), vectors, strict=True)
+                for chunk, vector in zip(chunk_records, vectors, strict=True)
             ],
         }
         settings.embedded_data.write_text(
