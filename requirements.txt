@@ -5,3 +5,4 @@ docling==2.159.1
 chromadb==1.5.9
 fastapi==0.168.5
 uvicorn==0.58.0
+streamlit==1.69.0
