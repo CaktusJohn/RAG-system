@@ -16,6 +16,9 @@ retrieval:
   top_k: 5
   collection: kia_rio_manual
 
+generation:
+  max_tokens: 512
+
 paths:
   document: "OM_FB-17 (1).pdf"
   parsed_data: data/parsed

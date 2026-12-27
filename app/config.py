@@ -25,6 +25,7 @@ class Settings:
     chroma_path: Path
     top_k: int
     collection_name: str
+    llm_max_tokens: int
 
 
 def load_settings() -> Settings:
@@ -46,4 +47,5 @@ def load_settings() -> Settings:
         chroma_path=ROOT_DIR / paths["chroma"],
         top_k=data["retrieval"]["top_k"],
         collection_name=data["retrieval"]["collection"],
+        llm_max_tokens=data["generation"]["max_tokens"],
     )
