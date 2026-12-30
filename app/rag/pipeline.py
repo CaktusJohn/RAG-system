@@ -2,7 +2,7 @@
 
 import os
 
-from mistralai.client import Mistral
+from openai import OpenAI
 
 from app.config import load_settings
 from app.rag.embeddings import create_embedding_provider
@@ -18,10 +18,15 @@ SYSTEM_PROMPT = """Ты отвечаешь на вопросы по технич
 используя номера фрагментов из контекста. Пиши по-русски."""
 
 
-def _generate_answer(question: str, chunks: list[dict], settings) -> str:
-    api_key = os.getenv("MISTRAL_API_KEY")
+def _generate_answer(
+    question: str,
+    chunks: list[dict],
+    settings,
+    timeout_seconds: int,
+) -> str:
+    api_key = os.getenv("GROQ_API_KEY")
     if not api_key:
-        raise RuntimeError("MISTRAL_API_KEY is missing from .env or environment")
+        raise RuntimeError("GROQ_API_KEY is missing from .env or environment")
 
     context = "\n\n".join(
         f"[{number}] {chunk['metadata']['source_document']}, "
@@ -29,8 +34,12 @@ def _generate_answer(question: str, chunks: list[dict], settings) -> str:
         f"{chunk['text']}"
         for number, chunk in enumerate(chunks, start=1)
     )
-    client = Mistral(api_key=api_key, timeout_ms=settings.timeout_seconds * 1000)
-    response = client.chat.complete(
+    client = OpenAI(
+        api_key=api_key,
+        base_url="https://api.groq.com/openai/v1",
+        timeout=timeout_seconds,
+    )
+    response = client.chat.completions.create(
         model=settings.llm_model,
         messages=[
             {"role": "system", "content": SYSTEM_PROMPT},
@@ -39,18 +48,22 @@ def _generate_answer(question: str, chunks: list[dict], settings) -> str:
                 "content": f"Фрагменты руководства:\n\n{context}\n\nВопрос: {question}",
             },
         ],
-        max_tokens=settings.llm_max_tokens,
+        max_completion_tokens=settings.llm_max_tokens,
         temperature=0,
+        reasoning_effort="low",
     )
-    return response.choices[0].message.content
+    return response.choices[0].message.content or ""
 
 
-def ask(question: str) -> dict:
+def ask(question: str, timeout_seconds: int | None = None) -> dict:
     settings = load_settings()
+    if timeout_seconds is None:
+        timeout_seconds = settings.timeout_seconds
+
     embedding_provider = create_embedding_provider(
         settings.embedding_provider,
         settings.embedding_model,
-        settings.timeout_seconds,
+        timeout_seconds,
         settings.embedding_max_retries,
     )
     chunks = search(
@@ -67,7 +80,7 @@ def ask(question: str) -> dict:
             "retrieved_chunks": [],
         }
 
-    answer = _generate_answer(question, chunks, settings)
+    answer = _generate_answer(question, chunks, settings, timeout_seconds)
     sources = [
         {
             "reference": number,

@@ -13,6 +13,9 @@ load_dotenv(ROOT_DIR / ".env")
 class Settings:
     embedding_model: str
     llm_model: str
+    llm_provider: str
+    judge_model: str
+    judge_provider: str
     timeout_seconds: int
     chunk_size: int
     chunk_overlap: int
@@ -29,13 +32,18 @@ class Settings:
 
 
 def load_settings() -> Settings:
-    """Load the Mistral settings from YAML."""
+    """Load project settings from YAML."""
     path = ROOT_DIR / "config" / "baseline.yaml"
     with path.open(encoding="utf-8") as config_file:
         data = yaml.safe_load(config_file)
     paths = data["paths"]
     return Settings(
-        **data["mistral"],
+        embedding_model=data["mistral"]["embedding_model"],
+        timeout_seconds=data["mistral"]["timeout_seconds"],
+        llm_model=data["llm"]["model"],
+        llm_provider=data["llm"]["provider"],
+        judge_model=data["evaluation"]["judge_model"],
+        judge_provider=data["evaluation"]["judge_provider"],
         chunk_size=data["chunking"]["size"],
         chunk_overlap=data["chunking"]["overlap"],
         embedding_provider=data["embeddings"]["provider"],

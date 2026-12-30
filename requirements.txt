@@ -6,3 +6,5 @@ chromadb==1.5.9
 fastapi==0.168.5
 uvicorn==0.58.0
 streamlit==1.69.0
+ragas==0.4.4
+openai==3.76.1

@@ -1,7 +1,14 @@
 mistral:
   embedding_model: mistral-embed
-  llm_model: ministral-14b-2512
   timeout_seconds: 30
+
+llm:
+  provider: groq
+  model: openai/gpt-oss-20b
+
+evaluation:
+  judge_provider: ollama
+  judge_model: qwen3:8b
 
 chunking:
   size: 800
@@ -17,7 +24,7 @@ retrieval:
   collection: kia_rio_manual
 
 generation:
-  max_tokens: 512
+  max_tokens: 1024
 
 paths:
   document: "OM_FB-17 (1).pdf"
